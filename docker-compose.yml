@@ -1,0 +1,58 @@
+version: "3.7"
+services:
+
+
+  HubService:
+    image: selenium/hub:latest
+    container_name: seleniumHub
+    ports:
+    - "4445:4444"
+    - "4442:4442"
+    - "4443:4443"
+    - "4444:4444"
+
+  ChromeService:
+    image: selenium/node-chrome-debug:latest
+    platform: linux/amd64
+    container_name: chromeNode
+    shm_size: 2gb
+    ports:
+      - "5900"
+      - "7900"
+    environment:
+      - SE_EVENT_BUS_HOST=seleniumHub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_MAX_INSTANCES=10
+      - SE_NODE_MAX_SESSION=10
+      - SCREEN_WIDTH=1920
+      - SCREEN_HEIGHT=1200
+    depends_on:
+      - HubService
+
+
+#  ChromeVideo:
+#    image: selenium/video:latest
+#    volumes:
+#      - ./TestRecordings:/video
+#    depends_on:
+#      - ChromeService
+#    environment:
+#      - DISPLAY_CONTAINER_NAME=ChromeService
+#      - FILE_NAME=TestOn_chrome_video1.mp4
+
+#  NodeDocker:
+#    image: selenium/node-docker:latest
+#    volumes:
+#      - ./videos:/opt/selenium/assets
+#      - ./config.toml:/opt/bin/config.toml
+#      - /var/run/docker.sock:/var/run/docker.sock
+#    depends_on:
+#      - HubService
+#    environment:
+#      - SE_EVENT_BUS_HOST=seleniumHub
+#      - SE_EVENT_BUS_PUBLISH_PORT=4442
+#      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+networks:
+  default:
+    name: end-to-end-test
